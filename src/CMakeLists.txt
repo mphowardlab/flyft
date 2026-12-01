@@ -54,7 +54,7 @@ if(FLYFT_OPENMP)
     target_compile_definitions(flyft PUBLIC FLYFT_OPENMP)
 endif()
 target_link_libraries(flyft PUBLIC FFTW3::fftw3)
-target_compile_features(flyft PUBLIC cxx_std_14)
+
 # selectively turn on compile options for gcc & clang
 target_compile_options(flyft PRIVATE
      $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>:

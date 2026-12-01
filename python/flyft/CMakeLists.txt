@@ -64,25 +64,22 @@ target_include_directories(
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
     )
-target_compile_features(_flyft PUBLIC cxx_std_14)
 target_link_libraries(_flyft PUBLIC flyft)
 if (APPLE)
-set_target_properties(_flyft PROPERTIES INSTALL_RPATH "@loader_path/lib")
+    set_target_properties(_flyft PROPERTIES INSTALL_RPATH "@loader_path/lib")
 else()
-set_target_properties(_flyft PROPERTIES INSTALL_RPATH "\$ORIGIN/lib")
+    set_target_properties(_flyft PROPERTIES INSTALL_RPATH "\$ORIGIN/lib")
 endif()
 
 # copy python sources to build directory for testing (not strictly necessary)
 foreach(file IN LISTS FLYFT_PY_SOURCES)
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/${file}
-        COMMAND ${CMAKE_COMMAND} -E copy
-            ${CMAKE_CURRENT_LIST_DIR}/${file}
-            ${CMAKE_CURRENT_BINARY_DIR}/${file}
-        DEPENDS ${file}
-        POST_BUILD
-        COMMENT "Copying flyft/${file}"
-        )
+        DEPENDS ${CMAKE_CURRENT_LIST_DIR}/${file}
+        COMMAND    ${CMAKE_COMMAND}
+        ARGS       -E copy ${CMAKE_CURRENT_LIST_DIR}/${file} ${CMAKE_CURRENT_BINARY_DIR}/${file}
+        COMMENT    "Copying flyft/${file}"
+    )
 endforeach()
 add_custom_target(python_flyft ALL DEPENDS ${FLYFT_PY_SOURCES})
 

@@ -4,6 +4,8 @@ project(
     VERSION 0.0.0
     LANGUAGES CXX
     )
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # set default build type https://blog.kitware.com/cmake-and-the-default-build-type/
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -17,8 +19,8 @@ option(FLYFT_OPENMP "Use OpenMP threading." OFF)
 option(FLYFT_PYTHON "Build Python package." ON)
 option(FLYFT_TESTING "Build testing." ON)
 
-list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
-find_package(FFTW3 MODULE REQUIRED)
+list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
+find_package(FFTW3 REQUIRED)
 if(FLYFT_MPI)
     find_package(MPI REQUIRED)
 endif()
@@ -34,6 +36,7 @@ if(FLYFT_TESTING)
 endif()
 
 add_subdirectory(src)
+
 if(FLYFT_PYTHON)
     add_subdirectory(python)
 endif()

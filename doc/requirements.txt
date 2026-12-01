@@ -1,0 +1,5 @@
+furo
+sphinx==9.2.0
+sphinx-design==0.8.0
+sphinx-favicon==1.1.0
+numpy
