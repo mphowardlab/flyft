@@ -7,6 +7,13 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 import datetime
+import os
+import pathlib
+import sys
+
+# on read the docs, we spoof the installation to decrease build time
+if os.getenv("READTHEDOCS"):
+    sys.path.insert(0, str(pathlib.Path("../../python").resolve()))
 
 project = "flyft"
 year = datetime.date.today().year
@@ -17,8 +24,6 @@ author = "Michael P. Howard"
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    "IPython.sphinxext.ipython_console_highlighting",
-    "nbsphinx",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.intersphinx",
@@ -26,7 +31,6 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx_design",
     "sphinx_favicon",
-    "myst_parser",
 ]
 
 templates_path = ["_templates"]
@@ -64,6 +68,8 @@ autodoc_member_order = "bysource"
 
 autodoc_default_options = {"inherited-members": None, "special-members": False}
 autodoc_typehints = "none"
+
+autodoc_mock_imports = ["flyft._flyft"]
 
 # -- Options for intersphinx -------------------------------------------------
 
