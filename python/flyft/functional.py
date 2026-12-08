@@ -1,3 +1,50 @@
+"""
+Functionals (`flyft.functional`)
+================================
+
+.. currentmodule:: flyft.functional
+
+The free-energy functional is the core of a classical density functional theory.
+It represents the intrinsic thermodynamics of the fluid. Free-energy functionals
+are typically broken into three components: ideal, excess, and external.
+In `flyft`, the `GrandPotential` combines these components together. It always
+includes an `IdealGas` contribution, representing the ideal part.
+
+.. autosummary::
+    :toctree: generated/
+
+    GrandPotential
+    IdealGas
+
+Intermolecular interactions are added through the excess free-energy functional.
+The excess functional is typically an approximation, so there are different ways
+to represent it. One class of excess functional uses only the *local* density
+to estimate the excess free-energy density. The following local-density
+functionals are available in `flyft`:
+
+.. autosummary::
+    :toctree: generated/
+
+    VirialExpansion
+    BoublikHardSphere
+
+Another class of excess functional uses a *nonlocal* (or *weighted*) density
+to estimate the excess free-energy density. These functionals are typically
+required, for example, to capture inhomogeneities in confinement.
+The following nonlocal-density functionals, all based on fundamental measure
+theory, are available in `flyft`:
+
+.. autosummary::
+    :toctree: generated/
+
+    RosenfeldFMT
+    WhiteBear
+    WhiteBearMarkII
+
+See `flyft.external` for a list of external potentials that can be imposed.
+
+"""
+
 from . import _flyft, mirror
 from .mixins import CompositeMixin
 from .state import Fields
@@ -63,6 +110,9 @@ class BoublikHardSphere(Functional, mirrorclass=_flyft.BoublikHardSphereFunction
         functional.diameters['B'] = 1.5
 
     """
+
+    def __init__(self):
+        super().__init__()
 
     diameters = mirror.WrappedProperty(mirror.MutableMapping)
 
@@ -223,6 +273,9 @@ class IdealGas(Functional, mirrorclass=_flyft.IdealGasFunctional):
 
     """
 
+    def __init__(self):
+        super().__init__()
+
     volumes = mirror.WrappedProperty(mirror.MutableMapping)
 
 
@@ -251,6 +304,9 @@ class RosenfeldFMT(Functional, mirrorclass=_flyft.RosenfeldFMT):
         fmt.diameters['B'] = 1.2
 
     """
+
+    def __init__(self):
+        super().__init__()
 
     diameters = mirror.WrappedProperty(mirror.MutableMapping)
 
@@ -286,6 +342,9 @@ class VirialExpansion(Functional, mirrorclass=_flyft.VirialExpansion):
 
     """
 
+    def __init__(self):
+        super().__init__()
+
     coefficients = mirror.WrappedProperty(mirror.MutableMapping)
 
 
@@ -307,7 +366,8 @@ class WhiteBear(RosenfeldFMT, mirrorclass=_flyft.WhiteBear):
 
     """
 
-    pass
+    def __init__(self):
+        super().__init__()
 
 
 class WhiteBearMarkII(WhiteBear, mirrorclass=_flyft.WhiteBearMarkII):
@@ -328,4 +388,5 @@ class WhiteBearMarkII(WhiteBear, mirrorclass=_flyft.WhiteBearMarkII):
 
     """
 
-    pass
+    def __init__(self):
+        super().__init__()

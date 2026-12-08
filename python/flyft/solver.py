@@ -1,3 +1,19 @@
+"""
+Solvers (`flyft.solver`)
+========================
+
+.. currentmodule:: flyft.solver
+
+Solvers for equilibrium classical density functional theory.
+
+.. autosummary::
+    :toctree: generated/
+
+    Solver
+    PicardIteration
+
+"""
+
 from . import _flyft, mirror
 
 
@@ -8,7 +24,7 @@ class Solver(mirror.Mirror, mirrorclass=_flyft.Solver):
     distributions by minimizing the grand potential functional. The solver
     iteratively updates density fields until convergence is achieved.
 
-    All solver classes implement the `solve` method to perform the iterative
+    All solver classes implement the ``solve`` method to perform the iterative
     procedure and find the equilibrium solution.
     """
 

@@ -1,3 +1,36 @@
+"""
+Dynamics (`flyft.dynamics`)
+===========================
+
+.. currentmodule:: flyft.dynamics
+
+Models and solvers for dynamic density functional theory.
+
+flux models are also a key component of the DDFT framework. Mobility tensor
+define how particles move in response to gradients in chemical potential and
+external forces. The ``flyft`` package provides several built-in flux models for
+hard-sphere fluids. These include:
+
+.. autosummary::
+    :toctree: generated/
+
+    Flux
+    CompositeFlux
+    BrownianDiffusiveFlux
+    RPYDiffusiveFlux
+
+Time integrators
+
+.. autosummary::
+    :toctree: generated/
+
+    Integrator
+    ExplicitEulerIntegrator
+    ImplicitEulerIntegrator
+    CrankNicolsonIntegrator
+
+"""
+
 from . import _flyft, mirror
 from .mixins import CompositeMixin, FixedPointAlgorithmMixin
 from .state import Fields
@@ -69,6 +102,9 @@ class BrownianDiffusiveFlux(Flux, mirrorclass=_flyft.BrownianDiffusiveFlux):
 
     """
 
+    def __init__(self):
+        super().__init__()
+
     diffusivities = mirror.WrappedProperty(mirror.MutableMapping)
 
 
@@ -105,6 +141,9 @@ class RPYDiffusiveFlux(Flux, mirrorclass=_flyft.RPYDiffusiveFlux):
         flux.viscosity = 1.0
 
     """
+
+    def __init__(self):
+        super().__init__()
 
     diameters = mirror.WrappedProperty(mirror.MutableMapping)
     viscosity = mirror.Property()

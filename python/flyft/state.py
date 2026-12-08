@@ -1,3 +1,40 @@
+"""
+State (`flyft.state`)
+=====================
+
+.. currentmodule:: flyft.state
+
+Meshes
+------
+
+.. autosummary::
+    :toctree: generated/
+
+    CartesianMesh
+    SphericalMesh
+
+State
+-----
+
+.. autosummary::
+    :toctree: generated/
+
+    Field
+    Fields
+    State
+
+Implementation details
+----------------------
+
+.. autosummary::
+    :toctree: generated/
+
+    Communicator
+    Mesh
+    ParallelMesh
+
+"""
+
 import numpy as np
 
 from . import _flyft, mirror

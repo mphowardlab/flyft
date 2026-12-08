@@ -1,3 +1,20 @@
+"""
+Parameters (`flyft.parameter`)
+==============================
+
+.. currentmodule:: flyft.parameter
+
+Time-varying parameters.
+
+.. autosummary::
+    :toctree: generated/
+
+    CustomParameter
+    LinearParameter
+    SquareRootParameter
+
+"""
+
 from . import _flyft, mirror
 
 

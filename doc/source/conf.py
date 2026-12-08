@@ -36,6 +36,7 @@ extensions = [
 templates_path = ["_templates"]
 exclude_patterns = []
 
+default_role = "any"
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
@@ -64,10 +65,7 @@ html_logo = "_images/flyft_logo.svg"
 
 autosummary_generate = True
 
-autodoc_member_order = "bysource"
-
 autodoc_default_options = {"inherited-members": None, "special-members": False}
-autodoc_typehints = "none"
 
 autodoc_mock_imports = ["flyft._flyft"]
 
