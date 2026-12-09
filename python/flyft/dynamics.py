@@ -6,6 +6,9 @@ Dynamics (`flyft.dynamics`)
 
 Models and solvers for dynamic density functional theory.
 
+Fluxes
+------
+
 flux models are also a key component of the DDFT framework. Mobility tensor
 define how particles move in response to gradients in chemical potential and
 external forces. The ``flyft`` package provides several built-in flux models for
@@ -20,6 +23,7 @@ hard-sphere fluids. These include:
     RPYDiffusiveFlux
 
 Time integrators
+----------------
 
 .. autosummary::
     :toctree: generated/
@@ -37,8 +41,31 @@ from .state import Fields
 
 
 class Flux(mirror.Mirror, mirrorclass=_flyft.Flux):
-    compute = mirror.Method()
-    fluxes = mirror.WrappedProperty(Fields)
+    """Base object for flux.
+
+    The flux is defined as the amount per area per time through the *lower* edge
+    of the mesh volume.
+
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    _compute = mirror.Method(mirrorname="compute")
+
+    def compute(self, grand, state):
+        r"""Calculate flux.
+
+        Parameters
+        ----------
+        grand: GrandPotential
+            Grand potential
+        state: State
+            State.
+        """
+        self._compute(grand, state)
+
+    fluxes = mirror.WrappedProperty(Fields, """dict[str, Field]: Flux per type.""")
 
 
 class CompositeFlux(Flux, CompositeMixin, mirrorclass=_flyft.CompositeFlux):
@@ -78,17 +105,12 @@ class BrownianDiffusiveFlux(Flux, mirrorclass=_flyft.BrownianDiffusiveFlux):
 
     .. math::
 
-        \mathbf{j_{\rm BD}} = -D\rho(\mathbf{r}, t) \nabla_{\mathbf{r}}
-        \frac{\delta\mathcal{F}(\mathbf{r}, t)}{\delta \rho(\mathbf{r}, t)}
+        \mathbf{j} = -D\rho(\mathbf{r}, t) \nabla_{\mathbf{r}}
+        \frac{\delta\mathcal{F}}{\delta \rho(\mathbf{r}, t)}
 
-    where :math:`D` is the diffusivity, :math:`\rho` is the density,
-    :math:`\mu_{\text{ex}}` is the excess chemical potential, and :math:`V`
-    is the external potential.
-
-    Attributes
-    ----------
-    diffusivities : dict
-        Dictionary mapping particle type names to their diffusivity values.
+    where :math:`D` is the diffusivity, :math:`\rho` is the density, and
+    :math:`\mathcal{F}` is the free-energy functional represented by the grand
+    potential.
 
     Example
     -------
@@ -105,7 +127,10 @@ class BrownianDiffusiveFlux(Flux, mirrorclass=_flyft.BrownianDiffusiveFlux):
     def __init__(self):
         super().__init__()
 
-    diffusivities = mirror.WrappedProperty(mirror.MutableMapping)
+    diffusivities = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        r"""dict[str, float]: Diffusion coefficient :math:`D` per type.""",
+    )
 
 
 class RPYDiffusiveFlux(Flux, mirrorclass=_flyft.RPYDiffusiveFlux):
@@ -118,16 +143,19 @@ class RPYDiffusiveFlux(Flux, mirrorclass=_flyft.RPYDiffusiveFlux):
 
     .. math::
 
-        \mathbf{j_{\rm RPY}} = - \int d\mathbf{y} \rho^{(2)}(\mathbf{x},\mathbf{y})
+        \mathbf{j}(\mathbf{x}) = - \int d\mathbf{y} \rho^{(2)}(\mathbf{x},\mathbf{y})
         \,{\mathbf{M}}^{(2)} (\mathbf{x}-\mathbf{y})\cdot\nabla_{\mathbf{y}}
         \frac{\delta \mathcal{F}}{\delta\rho(\mathbf{y})}
 
-    Attributes
-    ----------
-    diameters : dict
-        Dictionary mapping particle type names to their diameters.
-    viscosity : float
-        Fluid viscosity.
+    where :math:`\rho` is the density, :math:`\rho^{(2)}` is the two-particle
+    density correlation function **approximated as dilute hard spheres**,
+    :math:`\mathbf{M}^{(2)}` is the RPY mobility tensor, and :math:`\mathcal{F}`
+    is the free-energy functional represented by the grand potential.
+
+    .. note::
+
+        This flux currently only works with a `SphericalMesh` due to simplifications
+        used to evaluate the integral.
 
     Example
     -------
@@ -145,8 +173,10 @@ class RPYDiffusiveFlux(Flux, mirrorclass=_flyft.RPYDiffusiveFlux):
     def __init__(self):
         super().__init__()
 
-    diameters = mirror.WrappedProperty(mirror.MutableMapping)
-    viscosity = mirror.Property()
+    diameters = mirror.WrappedProperty(
+        mirror.MutableMapping, """dict[str, float]: Sphere diameter per type."""
+    )
+    viscosity = mirror.Property("""dict[str, float]: Fluid viscosity.""")
 
 
 class Integrator(mirror.Mirror, mirrorclass=_flyft.Integrator):
@@ -160,27 +190,38 @@ class Integrator(mirror.Mirror, mirrorclass=_flyft.Integrator):
     (explicit, implicit, etc.) while sharing common functionality for
     timestep management and adaptive stepping.
 
-    Attributes
-    ----------
-    timestep : float
-        Integration timestep.
-    adaptive : bool
-        Whether to use adaptive timestep control.
-    adapt_delay : float
-        Time delay before starting adaptive timestep control.
-    adapt_tolerance : float
-        Error tolerance for adaptive timestep control.
-    adapt_minimum : float
-        Minimum allowed timestep for adaptive control.
-
     """
 
-    advance = mirror.Method()
-    timestep = mirror.Property()
-    adaptive = mirror.Property()
-    adapt_delay = mirror.Property()
-    adapt_tolerance = mirror.Property()
-    adapt_minimum = mirror.Property()
+    timestep = mirror.Property("""float: Integration timestep.""")
+    adaptive = mirror.Property("""bool: If True, use adaptive timestep control.""")
+    adapt_delay = mirror.Property(
+        """float: Time delay before starting adaptive timestep control."""
+    )
+    adapt_tolerance = mirror.Property(
+        """float: Error tolerance for adaptive timestep control."""
+    )
+    adapt_minimum = mirror.Property(
+        """float: Minimum allowed timestep for adaptive control."""
+    )
+
+    _advance = mirror.Method(mirrorname="advance")
+
+    def advance(self, flux, grand, state, time):
+        r"""Solve dynamic density functional theory conservation laws.
+
+        Parameters
+        ----------
+        flux: Flux
+            Flux acting on particles.
+        grand: GrandPotential
+            Grand potential.
+        state: State
+            State to advance.
+        time: float
+            Amount of time to advance (may be negative).
+
+        """
+        return self._advance
 
     def use_adaptive(self, delay=0, tolerance=1.0e-8, minimum=1.0e-8):
         """Enable adaptive timestep control.
@@ -268,9 +309,9 @@ class ExplicitEulerIntegrator(Integrator, mirrorclass=_flyft.ExplicitEulerIntegr
     flux to advance the density:
 
     .. math::
-        \\rho^{n+1} = \\rho^n + \\Delta t \\, F[\\rho^n]
+        \rho^{n+1} = \rho^n + \Delta t \, F[\rho^n]
 
-    where :math:`F[\\rho]` represents the flux evaluation. This explicit
+    where :math:`F[\rho]` represents the flux evaluation. This explicit
     method is simple and efficient but requires small timesteps for stability.
 
     Parameters
@@ -295,16 +336,16 @@ class ExplicitEulerIntegrator(Integrator, mirrorclass=_flyft.ExplicitEulerIntegr
 class ImplicitEulerIntegrator(
     Integrator, FixedPointAlgorithmMixin, mirrorclass=_flyft.ImplicitEulerIntegrator
 ):
-    """Implicit Euler time integrator with first-order accuracy.
+    r"""Implicit Euler time integrator with first-order accuracy.
 
     Implements the implicit (backward) Euler method, which is first-order
     accurate in time and unconditionally stable. The scheme uses the flux
     at the next timestep to advance the density:
 
     .. math::
-        \\rho^{n+1} = \\rho^n + \\Delta t \\, F[\\rho^{n+1}]
+        \rho^{n+1} = \rho^n + \Delta t \, F[\rho^{n+1}]
 
-    where :math:`F[\\rho]` represents the flux evaluation. Since this is an
+    where :math:`F[\rho]` represents the flux evaluation. Since this is an
     implicit method, it requires iterative solution at each timestep but
     offers superior stability compared to explicit methods.
 
@@ -332,11 +373,11 @@ class ImplicitEulerIntegrator(
             tolerance=1e-8
         )
 
-    Note
-    ----
-    The implicit Euler method is unconditionally stable, allowing larger
-    timesteps than explicit methods. However, it requires solving a nonlinear
-    system at each timestep, which can be computationally expensive.
+    .. note::
+
+        The implicit Euler method is unconditionally stable, allowing larger
+        timesteps than explicit methods. However, it requires solving a nonlinear
+        system at each timestep, which can be computationally expensive.
 
     """
 

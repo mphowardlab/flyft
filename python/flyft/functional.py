@@ -5,22 +5,34 @@ Functionals (`flyft.functional`)
 .. currentmodule:: flyft.functional
 
 The free-energy functional is the core of a classical density functional theory.
-It represents the intrinsic thermodynamics of the fluid. Free-energy functionals
-are typically broken into three components: ideal, excess, and external.
-In `flyft`, the `GrandPotential` combines these components together. It always
-includes an `IdealGas` contribution, representing the ideal part.
+It represents the intrinsic thermodynamics of the fluid.
+
+.. autosummary::
+    :toctree: generated/
+
+    Functional
+
+Free-energy functionals are typically broken into three components: ideal, excess,
+and external. In `flyft`, the `GrandPotential` combines these components together.
 
 .. autosummary::
     :toctree: generated/
 
     GrandPotential
+
+The ideal functional is typically that of the ideal-gas mixture:
+
+.. autosummary::
+    :toctree: generated/
+
     IdealGas
 
-Intermolecular interactions are added through the excess free-energy functional.
-The excess functional is typically an approximation, so there are different ways
-to represent it. One class of excess functional uses only the *local* density
-to estimate the excess free-energy density. The following local-density
-functionals are available in `flyft`:
+Intermolecular interactions are added through the excess free-energy functional,
+relative to the ideal free-energy functional. The excess functional is typically
+an approximation, so there are different ways to represent it. One class of
+excess functional uses only the *local* density to estimate the excess free
+energy density. The following local-density functionals are available in
+`flyft`:
 
 .. autosummary::
     :toctree: generated/
@@ -41,6 +53,13 @@ theory, are available in `flyft`:
     WhiteBear
     WhiteBearMarkII
 
+Multiple functionals can be combined together:
+
+.. autosummary::
+    :toctree: generated/
+
+    CompositeFunctional
+
 See `flyft.external` for a list of external potentials that can be imposed.
 
 """
@@ -51,7 +70,7 @@ from .state import Fields
 
 
 class Functional(mirror.Mirror, mirrorclass=_flyft.Functional):
-    r"""Base class for free energy functionals in density functional theory.
+    r"""Base class for free energy functionals.
 
     `Functional` computes the free energy contribution and its functional
     derivatives with respect to the density fields.
@@ -59,18 +78,15 @@ class Functional(mirror.Mirror, mirrorclass=_flyft.Functional):
     All functionals implement the `compute` method to evaluate both the total
     free energy value and the derivatives (chemical potential contributions)
     for all particle types in the system.
-
-    Attributes
-    ----------
-    derivatives : Fields
-        Functional derivatives (chemical potential contributions) for each
-        particle type.
-    value : float
-        Total free energy contribution from this functional.
     """
 
-    derivatives = mirror.WrappedProperty(Fields)
-    value = mirror.Property()
+    def __init__(self):
+        super().__init__()
+
+    derivatives = mirror.WrappedProperty(
+        Fields, """Fields: Functional derivative for each particle type."""
+    )
+    value = mirror.Property("""float: Total free energy.""")
 
     _compute = mirror.Method(mirrorname="compute")
 
@@ -88,16 +104,10 @@ class Functional(mirror.Mirror, mirrorclass=_flyft.Functional):
 
 
 class BoublikHardSphere(Functional, mirrorclass=_flyft.BoublikHardSphereFunctional):
-    r"""BMCSL hard sphere functional for excess free energy of hard spheres
-    systems.
+    r"""BMCSL hard-sphere excess free-energy functional.
 
     Implements the BMCSL equation of state for hard sphere mixtures using
     local density approximations (LDA).
-
-    Attributes
-    ----------
-    diameters : dict
-        Dictionary mapping particle type names to their hard sphere diameters.
 
     Example
     -------
@@ -114,16 +124,19 @@ class BoublikHardSphere(Functional, mirrorclass=_flyft.BoublikHardSphereFunction
     def __init__(self):
         super().__init__()
 
-    diameters = mirror.WrappedProperty(mirror.MutableMapping)
+    diameters = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        """dict[str, float]: Hard sphere diameter for each type.""",
+    )
 
 
 class CompositeFunctional(
     Functional, CompositeMixin, mirrorclass=_flyft.CompositeFunctional
 ):
-    r"""Composite functional combining multiple functional components.
+    r"""Composite functional.
 
-    `CompositeFunctional` allows combining multiple functional objects
-    into a single functional calculation.
+    `CompositeFunctional` allows multiple functional objects to be combined
+    into a single object.
 
     The total free energy is the sum of all component functionals, and
     derivatives are computed by summing the individual contributions.
@@ -153,42 +166,38 @@ class CompositeFunctional(
 
 
 class GrandPotential(Functional, mirrorclass=_flyft.GrandPotential):
-    """Grand potential functional for density functional theory calculations.
+    r"""Grand potential functional.
 
     The `GrandPotential` combines ideal gas, excess, and external potential
-    contributions to form the complete grand potential functional:
+    contributions to form the total functional:
 
     .. math::
-        \\Omega[\\rho] = F_{\\text{ideal}}[\\rho] + F_{\\text{excess}}[\\rho]
-                        + \\int V_{\\text{ext}}(\\mathbf{r})
-                        \\rho(\\mathbf{r}) d\\mathbf{r}
+        \Omega[\rho] = F_{\text{ideal}}[\rho] + F_{\text{excess}}[\\rho]
+                        + \int V_{\text{ext}}(\mathbf{r})
+                        \rho(\mathbf{r}) d\mathbf{r}
 
-    where :math:`F_{\\text{ideal}}` is the ideal gas contribution,
-    :math:`F_{\\text{excess}}` represents particle interactions, and
-    :math:`V_{\\text{ext}}` is the external potential.
+    where :math:`F_{\text{ideal}}` is the ideal gas contribution,
+    :math:`F_{\text{excess}}` represents particle interactions, and
+    :math:`V_{\text{ext}}` is the external potential.
 
+    Additionally, two types of `constraints` may be imposed on each particle
+    type:
+
+    * Constant number.
+    * Constant chemical potential.
+
+    If a constant chemical potential is imposed, an additional term is added to
+    the functional. The constant number constraint does not modify the functional
+    but may be used by other solvers.
 
     Parameters
     ----------
-    ideal : Functional, optional
+    ideal : IdealGas, optional
         Ideal gas functional component.
     excess : Functional, optional
         Excess free energy functional for particle interactions.
     external : ExternalPotential, optional
         External potential component.
-
-    Attributes
-    ----------
-    ideal : Functional
-        Ideal gas functional.
-    excess : Functional
-        Excess interaction functional.
-    external : ExternalPotential
-        External potential.
-    constraints : dict
-        Constraint values for different particle types.
-    constraint_types : dict
-        Types of constraints applied to each particle type.
 
     Example
     -------
@@ -214,6 +223,16 @@ class GrandPotential(Functional, mirrorclass=_flyft.GrandPotential):
             self.external = external
 
     Constraint = _flyft.GrandPotential.Constraint
+    """Thermodynamic constraint on particle type.
+
+    Attributes
+    ----------
+    N
+        Constant number.
+    mu
+        Constant chemical potential.
+
+    """
 
     def constrain(self, key, value, constraint_type):
         """Apply a constraint to a particle type.
@@ -230,11 +249,17 @@ class GrandPotential(Functional, mirrorclass=_flyft.GrandPotential):
         self.constraints[key] = value
         self.constraint_types[key] = constraint_type
 
-    ideal = mirror.Property()
-    excess = mirror.Property()
-    external = mirror.Property()
-    constraints = mirror.WrappedProperty(mirror.MutableMapping)
-    constraint_types = mirror.WrappedProperty(mirror.MutableMapping)
+    ideal = mirror.Property("""IdealGas: Ideal contribution.""")
+    excess = mirror.Property("""Functional: Excess contribution.""")
+    external = mirror.Property("""ExternalPotential: External potential.""")
+    constraints = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        """dict[str, float]: Constraints for each particle type.""",
+    )
+    constraint_types = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        """dict[str, Constraint]: Type of constraint for each particle type.""",
+    )
 
 
 class IdealGas(Functional, mirrorclass=_flyft.IdealGasFunctional):
@@ -256,11 +281,6 @@ class IdealGas(Functional, mirrorclass=_flyft.IdealGasFunctional):
     particles and is typically combined with excess functionals to describe
     interacting systems.
 
-    Attributes
-    ----------
-    volumes : dict
-        Dictionary mapping particle type names to their molecular volumes.
-
     Example
     -------
     Create an ideal gas functional:
@@ -276,7 +296,9 @@ class IdealGas(Functional, mirrorclass=_flyft.IdealGasFunctional):
     def __init__(self):
         super().__init__()
 
-    volumes = mirror.WrappedProperty(mirror.MutableMapping)
+    volumes = mirror.WrappedProperty(
+        mirror.MutableMapping, """dict[str, float]: Molecular volume per type"""
+    )
 
 
 class RosenfeldFMT(Functional, mirrorclass=_flyft.RosenfeldFMT):
@@ -286,12 +308,6 @@ class RosenfeldFMT(Functional, mirrorclass=_flyft.RosenfeldFMT):
     functional for hard sphere systems. This functional provides an
     accurate description of hard sphere correlations and excluded volume
     effects using weighted densities based on fundamental measures.
-
-
-    Attributes
-    ----------
-    diameters : dict
-        Dictionary mapping particle type names to their hard sphere diameters.
 
     Example
     -------
@@ -308,27 +324,17 @@ class RosenfeldFMT(Functional, mirrorclass=_flyft.RosenfeldFMT):
     def __init__(self):
         super().__init__()
 
-    diameters = mirror.WrappedProperty(mirror.MutableMapping)
+    diameters = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        """dict[str, float]: Hard sphere diameter for each type.""",
+    )
 
 
 class VirialExpansion(Functional, mirrorclass=_flyft.VirialExpansion):
     r"""Virial expansion functional for weakly interacting systems.
 
     Implements a virial expansion functional that approximates the excess
-    free energy using virial coefficients. In this case the second order virial
-    expansion is considered:
-
-    .. math::
-
-        \mathcal{F}^{\mathrm{ex}}(\rho) = k_B T\,4 \eta
-
-    where, :math:`\eta` is the volume fraction of the system.
-
-    Attributes
-    ----------
-    coefficients : dict
-        Dictionary mapping particle type pairs to virial coefficient values.
-        Keys should be tuples like ('A', 'B') for cross-interactions.
+    free energy using second-order virial coefficients.
 
     Example
     -------
@@ -345,7 +351,13 @@ class VirialExpansion(Functional, mirrorclass=_flyft.VirialExpansion):
     def __init__(self):
         super().__init__()
 
-    coefficients = mirror.WrappedProperty(mirror.MutableMapping)
+    coefficients = mirror.WrappedProperty(
+        mirror.MutableMapping,
+        (
+            """dict[tuple[str, str], float]: """
+            + """Second virial coefficient per pair of types."""
+        ),
+    )
 
 
 class WhiteBear(RosenfeldFMT, mirrorclass=_flyft.WhiteBear):
@@ -371,7 +383,7 @@ class WhiteBear(RosenfeldFMT, mirrorclass=_flyft.WhiteBear):
 
 
 class WhiteBearMarkII(WhiteBear, mirrorclass=_flyft.WhiteBearMarkII):
-    """White Bear Mark II fundamental measure theory functional.
+    """White Bear Mark II fundamental measure theory functional for hard spheres.
 
     Implements the White Bear Mark II version of fundamental measure theory,
     which is another variation of the White Bear functional.

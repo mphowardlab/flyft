@@ -19,9 +19,9 @@ State
 .. autosummary::
     :toctree: generated/
 
+    State
     Field
     Fields
-    State
 
 Implementation details
 ----------------------
@@ -41,25 +41,16 @@ from . import _flyft, mirror
 
 
 class Communicator(mirror.Mirror, mirrorclass=_flyft.Communicator):
-    r"""MPI communicator for parallel simulations.
+    """MPI communicator for parallel simulations.
 
     `Communicator` manages parallel communication between processes in
     distributed simulations. It provides information about the parallel
     environment and handles synchronization of data across processes.
-
-    Attributes
-    ----------
-    size : int
-        Total number of processes in the communicator.
-    rank : int
-        Rank (ID) of the current process.
-    root : int
-        Rank of the root process (typically 0).
     """
 
-    size = mirror.Property()
-    rank = mirror.Property()
-    root = mirror.Property()
+    size = mirror.Property("""int: Total number of processes in the communicator.""")
+    rank = mirror.Property("""int: Rank (ID) of the current process.""")
+    root = mirror.Property("""int: Rank of the root process (typically 0).""")
 
 
 class Field(mirror.Mirror, mirrorclass=_flyft.Field):
@@ -72,13 +63,6 @@ class Field(mirror.Mirror, mirrorclass=_flyft.Field):
     ----------
     shape : int
         Number of mesh points in the field.
-
-    Attributes
-    ----------
-    shape : int
-        Number of mesh points.
-    data : numpy.ndarray
-        Array view of the field data.
 
     Example
     -------
@@ -106,6 +90,7 @@ class Field(mirror.Mirror, mirrorclass=_flyft.Field):
 
     @property
     def data(self):
+        """numpy.ndarray: Array view of the field data."""
         # TODO: expose this using a cachable view property instead?
         return np.array(self._self, copy=False)
 
@@ -121,7 +106,7 @@ class Field(mirror.Mirror, mirrorclass=_flyft.Field):
             raise TypeError("Array shapes must match")
         np.copyto(self.data, v)
 
-    shape = mirror.Property()
+    shape = mirror.Property("""int: Number of mesh points.""")
 
 
 class Fields(mirror.Mapping):
@@ -154,35 +139,21 @@ class Fields(mirror.Mapping):
         if key not in self._cache or self._cache[key]._self is not self._self[key]:
             # using cache key in second condition is safe because it will only
             # be evaluated if key is in _cache
-            self._cache[key] = Field.wrap(self._self[key])
+            self._cache[key] = Field._wrap(self._self[key])
         return self._cache[key]
 
 
 class Mesh(mirror.Mirror, mirrorclass=_flyft.Mesh):
-    r"""Base class for computational meshes.
+    """Base class for computational meshes.
 
     `Mesh` discretizes the domain for the density field. It sets up and
-    provides information regarding
-    mesh points, mesh volumes, and geometry boundaries.
-
-    Attributes
-    ----------
-    L : float
-        Domain length.
-    shape : int
-        Number of mesh points.
-    step : float
-        Mesh spacing.
-    centers : numpy.ndarray
-        Array of mesh point center positions.
-    lower_boundary_condition : str
-        Type of boundary condition at the lower boundary.
-    upper_boundary_condition : str
-        Type of boundary condition at the upper boundary.
+    provides information regarding mesh points, mesh volumes, and geometry
+    boundaries.
     """
 
     @property
     def centers(self):
+        """numpy.ndarray: Array of mesh point center positions."""
         if not hasattr(self, "_centers"):
             self._centers = np.array([self._self.center(i) for i in range(self.shape)])
         return self._centers
@@ -258,15 +229,17 @@ class Mesh(mirror.Mirror, mirrorclass=_flyft.Mesh):
 
     @property
     def lower_boundary_condition(self):
+        """str: Type of boundary condition at the lower boundary."""
         return self._parse_boundary_condition(self._self.lower_boundary_condition)
 
     @property
     def upper_boundary_condition(self):
+        """str: Type of boundary condition at the upper boundary."""
         return self._parse_boundary_condition(self._self.upper_boundary_condition)
 
-    L = mirror.Property()
-    shape = mirror.Property()
-    step = mirror.Property()
+    L = mirror.Property("""float: Domain length.""")
+    shape = mirror.Property("""int: Number of mesh points.""")
+    step = mirror.Property("""float: Mesh spacing.""")
 
 
 class CartesianMesh(Mesh, mirrorclass=_flyft.CartesianMesh):
@@ -368,13 +341,6 @@ class ParallelMesh(mirror.Mirror, mirrorclass=_flyft.ParallelMesh):
     mesh : Mesh
         The underlying mesh to parallelize.
 
-    Attributes
-    ----------
-    full : Mesh
-        The complete mesh across all processes.
-    local : Mesh
-        The local portion of the mesh for this process.
-
     Example
     -------
     Create a parallel wrapper for a Cartesian mesh:
@@ -395,8 +361,8 @@ class ParallelMesh(mirror.Mirror, mirrorclass=_flyft.ParallelMesh):
         super().__init__(mesh, communicator)
         self._communicator = communicator
 
-    full = mirror.Property()
-    local = mirror.Property()
+    full = mirror.Property("""Mesh: The complete mesh across all processes.""")
+    local = mirror.Property("""Mesh: The local portion of the mesh for this process.""")
 
 
 class State(mirror.Mirror, mirrorclass=_flyft.State):
@@ -412,17 +378,6 @@ class State(mirror.Mirror, mirrorclass=_flyft.State):
         Computational mesh for the simulation domain.
     types : str or tuple of str
         Particle type names. Can be a single string or tuple of strings.
-
-    Attributes
-    ----------
-    communicator : Communicator
-        MPI communicator for parallel operations.
-    mesh : Mesh
-        The computational mesh.
-    fields : Fields
-        Collection of density fields for all particle types.
-    time : float
-        Current simulation time.
 
     Example
     -------
@@ -453,19 +408,34 @@ class State(mirror.Mirror, mirrorclass=_flyft.State):
             types = (types,)
         super().__init__(mesh, _flyft.VectorString(types))
 
-    communicator = mirror.Property()
-    mesh = mirror.Property()
-    fields = mirror.WrappedProperty(Fields)
+    communicator = mirror.Property(
+        """Communicator: MPI communicator for parallel operations."""
+    )
+    mesh = mirror.Property("""Mesh: The computational mesh.""")
+    fields = mirror.WrappedProperty(
+        Fields, """Collection of density fields for all particle types."""
+    )
 
-    time = mirror.Property()
+    time = mirror.Property("""float: Current simulation time.""")
 
     def gather_field(self, type_, rank=None):
+        """Collect the density field for a certain type onto a rank.
+
+        Parameters
+        ----------
+        type_: str
+            The type to gather for.
+        rank: int
+            The `Communicator.rank` to gather onto. The default of `None` uses
+            the `Communicator.root`.
+
+        """
         if rank is None:
             rank = self.communicator.root
         f = self._self.gather_field(type_, rank)
 
         if self.communicator.rank == rank:
-            f = Field.wrap(f)
+            f = Field._wrap(f)
         else:
             f = None
 
