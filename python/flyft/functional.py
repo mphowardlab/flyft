@@ -172,7 +172,7 @@ class GrandPotential(Functional, mirrorclass=_flyft.GrandPotential):
     contributions to form the total functional:
 
     .. math::
-        \Omega[\rho] = F_{\text{ideal}}[\rho] + F_{\text{excess}}[\\rho]
+        \Omega[\rho] = F_{\text{ideal}}[\rho] + F_{\text{excess}}[\rho]
                         + \int V_{\text{ext}}(\mathbf{r})
                         \rho(\mathbf{r}) d\mathbf{r}
 

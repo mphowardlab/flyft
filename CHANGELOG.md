@@ -13,5 +13,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial official release.
 
-[Unreleased]: https://github.com/mphowardlab/lammpsio/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mphowardlab/flyft/releases/v0.1.0
 [0.1.0]: https://github.com/mphowardlab/flyft/releases/tag/v0.1.0
