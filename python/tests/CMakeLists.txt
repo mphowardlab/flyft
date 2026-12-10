@@ -36,10 +36,10 @@ set(FLYFT_PYTEST_SOURCES
 foreach(file IN LISTS FLYFT_PYTEST_SOURCES)
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/${file}
-        DEPENDS ${file}
-        COMMAND ${CMAKE_COMMAND}
-        ARGS -E copy ${CMAKE_CURRENT_LIST_DIR}/${file} ${CMAKE_CURRENT_BINARY_DIR}/${file}
-        COMMENT "Copying flyft tests/${file}"
-        )
+        DEPENDS ${CMAKE_CURRENT_LIST_DIR}/${file}
+        COMMAND    ${CMAKE_COMMAND}
+        ARGS       -E copy ${CMAKE_CURRENT_LIST_DIR}/${file} ${CMAKE_CURRENT_BINARY_DIR}/${file}
+        COMMENT    "Copying flyft/tests/${file}"
+    )
 endforeach()
 add_custom_target(python_flyft_tests ALL DEPENDS ${FLYFT_PYTEST_SOURCES})
