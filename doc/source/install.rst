@@ -49,8 +49,8 @@ Building from source
 
        pytest python/
 
-   Running the tests requires ``pytest`` and ``pytest-lazy-fixtures``
-   are installed and ``FLYFT_TESTING=ON`` during the build.
+   Running the tests requires ``pytest`` and ``pytest-lazy-fixtures`` are installed, as well as
+   ``FLYFT_TESTING=ON`` and ``FLYFT_PYTHON=ON`` during the build.
 
 7. Install
 

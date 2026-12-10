@@ -11,6 +11,8 @@ potentials, and numerical solvers to predict density profiles in various geometr
     :caption: Getting started
 
     ./install
+    ./release
+    ./guidelines
 
 .. toctree::
     :maxdepth: 1

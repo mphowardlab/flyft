@@ -31,6 +31,7 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx_design",
     "sphinx_favicon",
+    "myst_parser",
 ]
 
 templates_path = ["_templates"]
@@ -59,7 +60,7 @@ html_theme_options = {
     "sidebar_hide_name": True,
 }
 html_logo = "_images/flyft_logo.svg"
-# html_favicon = "_images/flyft_icon.svg"
+html_favicon = "_images/flyft_icon.svg"
 
 # -- Options for autodoc & autosummary ---------------------------------------
 
