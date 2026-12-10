@@ -4,18 +4,22 @@
 
 .. autoclass:: {{ objname }}
 
-   {% block methods %}
-   {% if methods %}
+    {% block methods %}
+    {% set public_methods = [] %}
+    {% for item in methods %}
+        {% if not item.startswith("_") %}
+            {% set _ = public_methods.append(item) %}
+        {% endif %}
+    {% endfor %}
+    {% if public_methods | length > 0 %}
    .. rubric:: {{ _('Methods:') }}
 
    .. autosummary::
-   {% for item in methods %}
-      {%- if not item in ['__init__'] %}
+    {% for item in public_methods %}
       ~{{ name }}.{{ item }}
-      {%- endif -%}
-   {%- endfor %}
-   {% endif %}
-   {% endblock %}
+    {%- endfor %}
+    {% endif %}
+    {% endblock %}
 
    {% block attributes %}
    {% if attributes %}

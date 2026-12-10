@@ -58,7 +58,7 @@ def test_Mirror():
 
 def test_Mirror_wrap():
     _a = _A(3, 4)
-    a = A.wrap(_a)
+    a = A._wrap(_a)
 
     assert a._self is _a
     assert a.x == 3

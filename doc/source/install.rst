@@ -1,66 +1,70 @@
-============
 Installation
 ============
 
 Building from source
-====================
+--------------------
 
-``flyft`` currently can only be installed from source.
+`flyft` currently can only be installed from source.
 
-Before installing ``flyft``, the pre-requisite software should be installed.
+1. Install prerequisites.
 
-    * `CMake (version > 3.18) <https://cmake.org/cmake/help/latest/#>`__
-    * `FFTW <https://www.fftw.org/>`__
+   .. code:: bash
 
+       conda install -c conda-forge python libpython cmake fftw openmpi numpy pybind11
 
-First, clone the repository from GitHub:
+   Note that you may want to use your own installations of some of these dependencies, for example,
+   FFTW and MPI library.
 
-.. code:: bash
+   The minimum requirements are CMake ≥3.19 and FFTW ≥3. You will also need a C++ compiler that
+   supports C++14.
 
-    git clone git@github.com:mphowardlab/flyft.git
-    cd flyft
+2. Obtain the source code:
 
-Then, make a `build` directory with a conda environment using the following command:
+   .. code:: bash
 
-.. code:: bash
+       git clone git@github.com:mphowardlab/flyft.git
 
-    conda env create --prefix=build/env -f env.yml
+3. Change to the repository directory:
 
-After running the aforementioned command, activate the conda environment using:
+   .. code:: bash
 
-.. code:: bash
+       cd flyft
 
-    conda activate build/env
+4. Configure the build:
 
+   .. code:: bash
 
-Configure ``flyft`` with CMake:
+       cmake -B build -S .
 
-.. code:: bash
+5. Compile:
 
-    cmake -B ./build
+   .. code:: bash
 
-Build ``flyft``:
+       cd build
+       make
 
-.. code:: bash
+6. Run tests (optional):
 
-    cmake --build build
+   .. code:: bash
 
-Install ``flyft``:
+       pytest python/
 
-.. code:: bash
+   Running the tests requires ``pytest`` and ``pytest-lazy-fixtures`` are installed, as well as
+   ``FLYFT_TESTING=ON`` and ``FLYFT_PYTHON=ON`` during the build.
 
-    cmake --install build
+7. Install
 
-A suite of unit tests is provided with the source code and can be run with `pytest` from the `build` directory:
+   .. code:: bash
 
-.. code:: bash
+       make install
 
-    pytest python/
+Configuration
+-------------
 
-You can build the documentation from source with:
+The following compilation options are available:
 
-.. code:: bash
-
-    cd doc
-    pip install -r requirements.txt
-    make html
+- ``CMAKE_BUILD_TYPE``: CMake build type (default: ``Release``).
+- ``FLYFT_OPENMP``: Use OpenMP threading (default: ``OFF``).
+- ``FLYFT_MPI``: Build with MPI support (default: ``ON``).
+- ``FLYFT_PYTHON``: Build Python package (default: ``ON``).
+- ``FLYFT_TESTING``: Build testing (default: ``ON``).

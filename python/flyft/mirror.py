@@ -20,9 +20,9 @@ class MirrorMeta(abc.ABCMeta):
 
 class Mirror(metaclass=MirrorMeta):
     def __init__(self, *args, **kwargs):
-        self.init_mirror(*args, **kwargs)
+        self._init_mirror(*args, **kwargs)
 
-    def init_mirror(self, *args, **kwargs):
+    def _init_mirror(self, *args, **kwargs):
         args_ = []
         for a in args:
             if isinstance(a, Mirror):
@@ -40,7 +40,7 @@ class Mirror(metaclass=MirrorMeta):
         self._self = self._mirrorclass(*args_, **kwargs_)
 
     @classmethod
-    def wrap(cls, ptr):
+    def _wrap(cls, ptr):
         if not isinstance(ptr, cls._mirrorclass):
             raise TypeError("Cannot wrap object type")
         # bypass calling this class's __init__, and just force in the _self value

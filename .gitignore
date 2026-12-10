@@ -1,5 +1,5 @@
 .DS_Store
 build
 __pycache__
-doc/source/generated
+doc/source/**/generated
 *.egg-info

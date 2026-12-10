@@ -1,30 +1,28 @@
-.. flyft documentation master file, created by
-   sphinx-quickstart on Thu Dec  4 19:14:04 2025.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
-
 flyft documentation
 ===================
 
-flyft is a Python package for conducting dynamic density functional theory (DDFT)
-simulations of hard-sphere fluids. It provides a flexible framework for defining
-free-energy functionals, external potentials, and numerical solvers to study the
-time evolution of density profiles in various geometries.
+flyft is a C++ library and Python package for performing classical density functional theory
+calculations. It can solve both equilibrium density functional theory and dynamic density functional
+theory (DDFT). It provides a flexible framework for defining free-energy functionals, external
+potentials, and numerical solvers to predict density profiles in various geometries.
 
 .. toctree::
     :maxdepth: 1
     :caption: Getting started
 
     ./install
+    ./release
+    ./guidelines
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Reference
+    :maxdepth: 1
+    :caption: Reference
 
-   ./api
+    ./python-api/index
 
 .. toctree::
     :maxdepth: 1
     :caption: Additional information
 
+    ./credits
     ./license

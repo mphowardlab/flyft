@@ -1,3 +1,19 @@
+"""
+Solvers (`flyft.solver`)
+========================
+
+.. currentmodule:: flyft.solver
+
+Solvers for equilibrium classical density functional theory.
+
+.. autosummary::
+    :toctree: generated/
+
+    Solver
+    PicardIteration
+
+"""
+
 from . import _flyft, mirror
 
 
@@ -10,9 +26,31 @@ class Solver(mirror.Mirror, mirrorclass=_flyft.Solver):
 
     All solver classes implement the `solve` method to perform the iterative
     procedure and find the equilibrium solution.
+
     """
 
-    solve = mirror.Method()
+    def __init__(self):
+        super().__init__()
+
+    _solve = mirror.Method(mirrorname="solve")
+
+    def solve(self, grand, state):
+        r"""Solve for equilibrium density profiles.
+
+        Parameters
+        ----------
+        grand: GrandPotential
+            Grand potential to solve profiles for.
+        state: State
+            State to solve profiles for.
+
+        Returns
+        -------
+        bool
+            True if solver successfully converged.
+
+        """
+        return self._solve(grand, state)
 
 
 class PicardIteration(Solver, mirrorclass=_flyft.PicardIteration):
@@ -42,23 +80,16 @@ class PicardIteration(Solver, mirrorclass=_flyft.PicardIteration):
     better stability but slower convergence, while larger values converge
     faster but may become unstable.
 
+    Convergence is defined based on a tolerance in the change in density.
+
     Parameters
     ----------
     mix_parameter : float
-        Mixing parameter for controlling convergence (0 < α ≤ 1).
+        Mixing parameter for controlling convergence (:math:`0 < \alpha \le 1`).
     max_iterations : int
         Maximum number of iterations before stopping.
     tolerance : float
         Convergence tolerance for the density change.
-
-    Attributes
-    ----------
-    mix_parameter : float
-        Mixing parameter value.
-    max_iterations : int
-        Maximum iterations allowed.
-    tolerance : float
-        Convergence tolerance.
 
     Examples
     --------
@@ -77,6 +108,8 @@ class PicardIteration(Solver, mirrorclass=_flyft.PicardIteration):
     def __init__(self, mix_parameter, max_iterations, tolerance):
         super().__init__(mix_parameter, max_iterations, tolerance)
 
-    mix_parameter = mirror.Property()
-    max_iterations = mirror.Property()
-    tolerance = mirror.Property()
+    mix_parameter = mirror.Property(
+        r"""float: Mixing parameter :math:`0 < \alpha \le 1`."""
+    )
+    max_iterations = mirror.Property("""int: Maximum number of iterations.""")
+    tolerance = mirror.Property("""float: Convergence tolerance.""")

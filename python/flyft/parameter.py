@@ -1,3 +1,20 @@
+"""
+Parameters (`flyft.parameter`)
+==============================
+
+.. currentmodule:: flyft.parameter
+
+Time-varying parameters.
+
+.. autosummary::
+    :toctree: generated/
+
+    CustomParameter
+    LinearParameter
+    SquareRootParameter
+
+"""
+
 from . import _flyft, mirror
 
 
@@ -42,7 +59,7 @@ class LinearParameter(_DoubleParameter, mirrorclass=_flyft.LinearParameter):
     Implements a parameter that varies linearly with time:
 
     .. math::
-        p(t) = p_0 + r \\cdot (t - t_0)
+        p(t) = p_0 + r (t - t_0)
 
     where :math:`p_0` is the initial value, :math:`r` is the rate of change,
     :math:`t` is the current time, and :math:`t_0` is the origin time.
@@ -59,15 +76,6 @@ class LinearParameter(_DoubleParameter, mirrorclass=_flyft.LinearParameter):
     rate : float
         Rate of change of the parameter per unit time.
 
-    Attributes
-    ----------
-    initial : float
-        Initial parameter value.
-    origin : float
-        Reference time.
-    rate : float
-        Rate of change.
-
     Example
     -------
     Create a linear parameter that decreases at rate 0.1 per time unit:
@@ -81,18 +89,18 @@ class LinearParameter(_DoubleParameter, mirrorclass=_flyft.LinearParameter):
     def __init__(self, initial, origin, rate):
         super().__init__(initial, origin, rate)
 
-    initial = mirror.Property()
-    origin = mirror.Property()
-    rate = mirror.Property()
+    initial = mirror.Property("""float: Initial parameter value.""")
+    origin = mirror.Property("""float: Reference time.""")
+    rate = mirror.Property("""float: Rate of change.""")
 
 
 class SquareRootParameter(_DoubleParameter, mirrorclass=_flyft.SquareRootParameter):
-    """Square root time-dependent parameter.
+    r"""Square root time-dependent parameter.
 
     Implements a parameter that varies as the square root of time:
 
     .. math::
-        p(t) = \\sqrt{p_0^2 + r \\cdot (t - t_0)}
+        p(t) = \sqrt{p_0^2 + r (t - t_0)}
 
     where :math:`p_0` is the initial value, :math:`r` is the rate coefficient,
     :math:`t` is the current time, and :math:`t_0` is the origin time.
@@ -109,15 +117,6 @@ class SquareRootParameter(_DoubleParameter, mirrorclass=_flyft.SquareRootParamet
     rate : float
         Rate coefficient for the square root dependence.
 
-    Attributes
-    ----------
-    initial : float
-        Initial parameter value.
-    origin : float
-        Reference time.
-    rate : float
-        Rate coefficient.
-
     Example
     -------
     Create a square root parameter:
@@ -131,6 +130,6 @@ class SquareRootParameter(_DoubleParameter, mirrorclass=_flyft.SquareRootParamet
     def __init__(self, initial, origin, rate):
         super().__init__(initial, origin, rate)
 
-    initial = mirror.Property()
-    origin = mirror.Property()
-    rate = mirror.Property()
+    initial = mirror.Property("""float: Initial parameter value.""")
+    origin = mirror.Property("""float: Reference time.""")
+    rate = mirror.Property("""float: Rate coefficient.""")
