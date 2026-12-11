@@ -268,7 +268,7 @@ class CrankNicolsonIntegrator(
         \rho^{n+1} = \rho^n + \frac{\Delta t}{2} \left( F[\rho^n] +
                                                         F[\rho^{n+1}] \right)
 
-    where :math:`F[\\rho]` represents the flux evaluation. Since this is an
+    where :math:`F[\rho]` represents the flux evaluation. Since this is an
     implicit method, it requires iterative solution at each timestep.
 
     Parameters
